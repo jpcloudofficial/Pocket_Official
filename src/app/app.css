@@ -111,18 +111,47 @@
             height: 100vh;
             height: 100dvh;
             border-right: 1px solid var(--bd)
-        }@media (min-width: 761px) {
+        }
 
+        @media (min-width: 761px) {
             .app {
-                justify-content: center
+                display: grid;
+                grid-template-columns: 216px minmax(0, 1fr);
+                grid-template-rows: 72px minmax(0, 1fr);
+                justify-content: stretch
             }
-}@media (min-width: 761px) {
 
-
-            .app > aside {
-                display: none
+            .app > .pocket-navbar-host {
+                display: block;
+                grid-column: 1;
+                grid-row: 1 / -1;
+                width: 216px
             }
-}
+
+            .app > .pocket-web-topbar {
+                grid-column: 2;
+                grid-row: 1;
+                width: 100%;
+                max-width: 1100px;
+                justify-self: center
+            }
+
+            .app > main {
+                grid-column: 2;
+                grid-row: 2;
+                width: 100%;
+                margin: 0 auto;
+                padding: 24px 24px 48px
+            }
+
+            .pocket-navbar-frame {
+                display: block;
+                width: 100%;
+                height: 100%;
+                border: 0;
+                background: transparent
+            }
+        }
 
 
         main {
@@ -2304,3 +2333,50 @@
             outline: 2px solid var(--in);
             outline-offset: 2px
         }
+
+@media (min-width: 761px) {
+    #ov.form-open #f > .row.end {
+        position: static;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 16px 24px 24px;
+        border-top: 1px solid var(--bd);
+        background: var(--cd);
+        box-shadow: none
+    }
+
+    #ov.form-open #f > .row.end button {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 112px;
+        justify-content: center;
+        text-align: center
+    }
+
+    #ov.form-open #f > .row.end .b1 {
+        order: 1
+    }
+
+    #ov.form-open #f > .row.end .b2 {
+        order: 0
+    }
+
+    .form-fields {
+        scrollbar-width: thin;
+        -ms-overflow-style: auto
+    }
+
+    .form-fields::-webkit-scrollbar {
+        display: block;
+        width: 6px;
+        height: 6px
+    }
+
+    .form-fields::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: var(--bd)
+    }
+}

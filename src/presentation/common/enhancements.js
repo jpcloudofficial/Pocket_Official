@@ -158,7 +158,12 @@
 
   const addPagePrivacyButton = () => {
     if (main.dataset.view !== 'dash') return;
-    const target = main.querySelector('.hero:not(.hs)') || pageTitle()?.parentElement;
+    const firstDashboardKpi = main.querySelector('.dashboard-kpi-card:first-child');
+    const dashboardHeading = main.querySelector('.dashboard-overview-header .pocket-page-heading');
+    const isDesktop = window.matchMedia('(min-width: 761px)').matches;
+    const target = isDesktop
+      ? firstDashboardKpi || dashboardHeading
+      : main.querySelector('.hero:not(.hs)') || pageTitle()?.parentElement;
     if (!target) return;
     let button = main.querySelector('.pocket-privacy-button');
     if (!button) button = makePrivacyButton();
@@ -408,6 +413,7 @@
     if (!queued) { queued = true; requestAnimationFrame(enhance); }
   });
   observer.observe(main, { childList: true, subtree: true });
+  window.addEventListener('resize', addPagePrivacyButton);
   const formRoot = document.querySelector('#ovc');
   if (formRoot) new MutationObserver(watchTransactionForm).observe(formRoot, { childList: true, subtree: true });
   enhance();

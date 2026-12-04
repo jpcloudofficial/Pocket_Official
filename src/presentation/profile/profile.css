@@ -303,6 +303,21 @@ html[data-view="prof"] #m .profile-name-field input{
             font: inherit;
             font-size: 14px
         }
+
+@media (min-width: 761px) {
+    .cloud-sync-card form input {
+        min-height: 52px;
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--sq);
+        font-size: 14px
+    }
+
+    .cloud-sync-card form .settings-actions > button {
+        min-height: 44px
+    }
+}
+
 .profile-email-row{
             display: flex;
             align-items: center;

@@ -8,11 +8,27 @@
 </head>
 <body>
   <nav id="pocket-navbar" aria-label="Primary navigation">
-    <button type="button" data-view="dash" aria-label="Home"></button>
-    <button type="button" data-view="tx" aria-label="Activity"></button>
-    <button type="button" data-view="acc" aria-label="Accounts"></button>
-    <button type="button" data-view="rep" aria-label="Reports"></button>
-    <button type="button" data-view="set" aria-label="Settings"></button>
+    <div class="nav-group">
+      <span class="nav-section-label">Workspace</span>
+      <button type="button" data-view="dash" aria-label="Home"></button>
+      <button type="button" data-view="tx" aria-label="Activity"></button>
+      <button type="button" data-view="acc" aria-label="Accounts"></button>
+      <button type="button" data-view="rep" aria-label="Reports"></button>
+      <button type="button" data-view="set" aria-label="Settings"></button>
+    </div>
+    <div class="nav-group">
+      <span class="nav-section-label">Planning</span>
+      <button type="button" class="desktop-only" data-view="bud" aria-label="Budgets"></button>
+      <button type="button" class="desktop-only" data-view="goal" aria-label="Savings goals"></button>
+      <button type="button" class="desktop-only" data-view="rec" aria-label="Recurring transactions"></button>
+    </div>
+    <div class="nav-group">
+      <span class="nav-section-label">More</span>
+      <button type="button" class="desktop-only" data-view="shop" aria-label="Shopping lists"></button>
+      <button type="button" class="desktop-only" data-view="cat" aria-label="Categories"></button>
+      <button type="button" class="desktop-only" data-view="cash" aria-label="Cashback"></button>
+      <button type="button" class="desktop-only" data-view="prof" aria-label="Profile"></button>
+    </div>
   </nav>
   <script src="../lucide-paths.js"></script>
   <script src="../icons.js"></script>
