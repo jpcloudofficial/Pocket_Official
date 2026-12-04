@@ -25,6 +25,9 @@
             const summaryWidget = widgets.summary ?
                 `<div class="hero dashboard-balance-card"><div class="dashboard-balance-label"><small>Total balance</small></div><div class="hb">${peso(tot,1)}</div><small class="pocket-summary-amounts">Available ${peso(av)}${cr<0?' · Card owed '+peso(-cr):''}</small><div class="two"><div><small>${ic('arrow-down-left')} Income</small><div class="hn" style="color:var(--in)">${peso(inc, inc === 0)}</div></div><div><small>${ic('arrow-up-right')} Expenses</small><div class="hn" style="color:var(--ex)">${peso(exp, exp === 0)}</div></div></div></div>` :
                 '';
+            const dashboardKpis = widgets.summary ?
+                `<section class="dashboard-kpi-grid" aria-label="Financial overview"><article class="dashboard-kpi-card"><small>Total balance</small><strong>${peso(tot,1)}</strong></article><article class="dashboard-kpi-card"><small>Available balance</small><strong>${peso(av)}</strong></article><article class="dashboard-kpi-card"><small>Income</small><strong>${peso(inc, inc === 0)}</strong></article><article class="dashboard-kpi-card"><small>Expenses</small><strong>${peso(exp, exp === 0)}</strong></article></section>` :
+                '';
             const shortcutsWidget = widgets.shortcuts ?
                 `<section class="dashboard-shortcuts dashboard-section" aria-labelledby="dashboard-shortcuts-title"><div class="dashboard-section-heading"><h3 class="sec" id="dashboard-shortcuts-title">Quick actions</h3></div><div class="quick-actions-grid"><button class="quick-action" onclick="go('bud')"><span class="quick-action-icon quick-action-budget" aria-hidden="true">${dashboardIcon('chart')}</span><span>Budgets</span></button><button class="quick-action" onclick="go('cash')"><span class="quick-action-icon quick-action-cashback" aria-hidden="true">${dashboardIcon('gift')}</span><span>Cashback</span></button><button class="quick-action" onclick="go('rec')"><span class="quick-action-icon quick-action-recurring" aria-hidden="true">${dashboardIcon('repeat')}</span><span>Recurring</span></button><button class="quick-action" onclick="go('goal')"><span class="quick-action-icon quick-action-savings" aria-hidden="true">${dashboardIcon('goal')}</span><span>Goals</span></button><button class="quick-action" onclick="go('shop')"><span class="quick-action-icon quick-action-shopping" aria-hidden="true">${dashboardIcon('cart')}</span><span>Lists</span></button></div></section>` :
                 '';
@@ -37,6 +40,9 @@
             const transactionsWidget = widgets.transactions ?
                 `<section class="dashboard-section dashboard-transactions"><div class="dashboard-section-heading"><h3 class="sec">Recent transactions</h3><button type="button" class="dashboard-section-link" onclick="go('tx')">See all <span>${ic('arrow-right')}</span></button></div>${D.tx.length?`<div class="dashboard-recent-card">${sorted().slice(0,3).map(t=>row(t,false,true)).join('')}</div>`:'<div class="empty dashboard-empty">No transactions yet.</div>'}</section>` :
                 '';
+            const dashboardMainGrid = accountsWidget || transactionsWidget ?
+                `<div class="dashboard-main-grid${accountsWidget && transactionsWidget ? '' : ' dashboard-main-grid--single'}">${accountsWidget}${transactionsWidget}</div>` :
+                '';
             const dashboardReportCards = window.PocketReports.dashboardCharts(widgets),
                 dashboardReportWidget = dashboardReportCards ?
                     `<div class="g g2 dashboard-report-grid">${dashboardReportCards}</div>` :
@@ -46,7 +52,9 @@
             const hour = new Date().getHours(),
                 greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening',
                 dashboardTitle = D.name ? `${greeting}, ${D.name}` : greeting;
-            return `${window.PocketPageHeader({ eyebrow: 'LET’S MAKE A FRESH START', title: dashboardTitle })}${budgetAlert}${summaryWidget}${gettingStartedChecklist()}${shortcutsWidget}<button type="button" class="dashboard-add-button" onclick="primaryAdd()">${ic('plus')}<span>Add transaction</span></button>${actionsWidget}${accountsWidget}${transactionsWidget}${dashboardReportWidget}${emptyDashboard}`
+            const desktopAddButton = `<button type="button" class="dashboard-add-button dashboard-add-button--header" onclick="primaryAdd()">${ic('plus')}<span>Add transaction</span></button>`;
+            const mobileAddButton = `<button type="button" class="dashboard-add-button dashboard-add-button--mobile" onclick="primaryAdd()">${ic('plus')}<span>Add transaction</span></button>`;
+            return `<div class="dashboard-overview-header">${window.PocketPageHeader({ eyebrow: 'LET’S MAKE A FRESH START', title: dashboardTitle })}${desktopAddButton}</div>${budgetAlert}${summaryWidget}${dashboardKpis}${gettingStartedChecklist()}${shortcutsWidget}${mobileAddButton}${actionsWidget}${dashboardMainGrid}${dashboardReportWidget}${emptyDashboard}`
         };
 
     function dashboardWidgetOption([id, label], widgets) {

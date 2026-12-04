@@ -616,3 +616,49 @@ html:not([data-theme=light])[data-view="rep"] #m .b2{
                 color: #f2f6f3
             }
 }
+
+@media (min-width: 761px) {
+    #ov.report-filter-open > div {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden
+    }
+
+    #ov.report-filter-open .report-filter-screen {
+        flex: 1;
+        min-height: 0
+    }
+
+    #ov.report-filter-open .report-filter-screen-content {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto
+    }
+
+    #ov.report-filter-open .report-filter-sheet-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        padding-top: 12px;
+        background: var(--cd)
+    }
+
+    .report-filter-sheet-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch
+    }
+
+    .report-filter-sheet-actions .b1 {
+        order: 1
+    }
+
+    .report-filter-sheet-actions .b2 {
+        order: 0
+    }
+}
+
+@media (min-width: 761px) and (max-height: 760px) {
+    #ov.report-filter-open .report-filter-preview {
+        margin-bottom: 80px
+    }
+}

@@ -2063,6 +2063,7 @@ function syncDateInput(input) {
                 ['set', 'Settings', 'settings']
             ]]
         ];
+        const NAVIGATION_VIEWS = new Set(TITLE_MENU_GROUPS.flatMap(([, , items]) => items.map(([id]) => id)));
         let titleMenu, titleMenuBackdrop, titleMenuTrigger, pageTransition, titleMenuCloseTimer, titleMenuOpenTimer;
 
         function bindPageMenuToggle(toggle) {
@@ -2343,7 +2344,7 @@ function syncDateInput(input) {
             const from = NAV.indexOf(previousView),
                 to = NAV.indexOf(v);
             if (previousView !== v) window.PocketFeatures?.[v]?.onEnter?.();
-            if (from >= 0 && to >= 0 && from !== to) {
+            if (window.matchMedia('(max-width: 760px)').matches && from >= 0 && to >= 0 && from !== to) {
                 const main = $('#m');
                 if (typeof main.animate === 'function') {
                     pageTransition?.cancel();
@@ -2361,16 +2362,18 @@ function syncDateInput(input) {
             frame?.contentWindow?.postMessage({
                 type: 'pocket-navbar-state',
                 view: U.v,
-                theme: D.theme
+                theme: D.theme,
+                layout: window.matchMedia('(min-width: 761px)').matches ? 'sidebar' : 'mobile'
             }, '*');
         }
         window.addEventListener('message', event => {
             const frame = $('#pocket-navbar-frame');
             if (event.source !== frame?.contentWindow || !event.data || typeof event.data !== 'object') return;
             if (event.data.type === 'pocket-navbar-ready') syncNavbar();
-            if (event.data.type === 'pocket-navbar-navigate' && NAV.includes(event.data.view)) go(event.data.view);
+            if (event.data.type === 'pocket-navbar-navigate' && NAVIGATION_VIEWS.has(event.data.view)) go(event.data.view);
         });
         $('#pocket-navbar-frame')?.addEventListener('load', syncNavbar);
+        window.addEventListener('resize', syncNavbar);
 
         function restoreCurrentView() {
             try {

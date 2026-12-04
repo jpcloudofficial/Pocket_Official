@@ -1,9 +1,9 @@
-const CACHE = 'pera-v195';
+const CACHE = 'pera-v206';
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'src/app/app.css?v=20261125-page-menu-readable-1',
+  'src/app/app.css?v=20261204-desktop-form-audit-1',
   'src/app/app.js',
   'src/app/router.js',
   'src/app/component-loader.js',
@@ -13,6 +13,8 @@ const FILES = [
   'src/presentation/common/navigation/navbar.css',
   'src/presentation/common/navigation/navbar.html',
   'src/presentation/common/navigation/navbar.js',
+  'src/presentation/common/navigation/topbar.css',
+  'src/presentation/common/navigation/topbar.js',
   'src/presentation/common/enhancements.css',
   'src/presentation/common/fab/fab.css',
   'src/presentation/common/fab/fab.html',

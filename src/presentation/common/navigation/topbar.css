@@ -1,0 +1,40 @@
+.pocket-web-topbar {
+    display: none
+}
+
+@media (min-width: 761px) {
+    .pocket-web-topbar {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--bd);
+        background: var(--bg);
+        color: var(--mu)
+    }
+
+    .pocket-web-breadcrumb {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 500
+    }
+
+    .pocket-web-breadcrumb [data-pocket-breadcrumb] {
+        overflow: hidden;
+        color: var(--tx);
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap
+    }
+
+    .pocket-web-breadcrumb-separator {
+        color: var(--mu)
+    }
+
+    body.pocket-onboarding-active .pocket-web-topbar {
+        display: none
+    }
+}

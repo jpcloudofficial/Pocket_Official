@@ -6,11 +6,33 @@
         tx: 'activity',
         acc: 'wallet',
         rep: 'chart-no-axes-column-increasing',
-        set: 'settings'
+        set: 'settings',
+        bud: 'gauge',
+        goal: 'target',
+        rec: 'repeat',
+        shop: 'shopping-bag',
+        cat: 'tag',
+        cash: 'coins',
+        prof: 'user'
+    };
+    const labels = {
+        dash: 'Overview',
+        tx: 'Transactions',
+        acc: 'Accounts',
+        rep: 'Reports',
+        set: 'Settings',
+        bud: 'Budgets',
+        goal: 'Savings goals',
+        rec: 'Recurring transactions',
+        shop: 'Shopping lists',
+        cat: 'Categories',
+        cash: 'Cashback',
+        prof: 'Profile'
     };
     if (!window.PocketIcons) throw new Error('Pocket icon renderer is not available.');
     buttons.forEach(button => {
-        button.innerHTML = window.PocketIcons.render(iconNames[button.dataset.view], { size: 24 });
+        const view = button.dataset.view;
+        button.innerHTML = `${window.PocketIcons.render(iconNames[view], { size: 24 })}<span class="nav-label" aria-hidden="true">${labels[view]}</span>`;
     });
     const setActivePage = view => {
         const activeIndex = buttons.findIndex(button => button.dataset.view === view);
@@ -34,6 +56,9 @@
         if (event.source !== window.parent || event.data?.type !== 'pocket-navbar-state') return;
         if (event.data.theme === 'dark' || event.data.theme === 'light') {
             document.documentElement.dataset.theme = event.data.theme;
+        }
+        if (event.data.layout === 'sidebar' || event.data.layout === 'mobile') {
+            document.documentElement.dataset.layout = event.data.layout;
         }
         setActivePage(event.data.view);
     });

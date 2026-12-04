@@ -31,6 +31,8 @@ async function initialize() {
   await Promise.all([
     ...Object.values(FEATURES).map(feature => componentLoader.loadStyle(feature.css)),
     ...Object.values(FEATURES).map(feature => componentLoader.loadScript(feature.js)),
+    componentLoader.loadStyle('src/presentation/common/navigation/topbar.css'),
+    componentLoader.loadScript('src/presentation/common/navigation/topbar.js'),
     componentLoader.loadStyle('src/presentation/common/action-menu/action-menu.css'),
     componentLoader.loadScript('src/presentation/common/action-menu/action-menu.js'),
     componentLoader.loadStyle('src/presentation/common/dropdowns.css'),
