@@ -98,12 +98,12 @@
                 const linkedTransaction = transaction || D.tx.find(item =>
                     item.id === value.expenseId && (item.type === 'expense' || item.type === 'transfer')
                 );
-                if (!linkedTransaction) return 'Choose a transaction for this cashback.';
+                if (!linkedTransaction) return { message: 'Choose a transaction for this cashback.', field: 'expenseId' };
                 if (D.cashbacks.some(claim => claim.expenseId === linkedTransaction.id)) {
-                    return 'This transaction already has a cashback claim.';
+                    return { message: 'This transaction already has a cashback claim.', field: 'expenseId' };
                 }
                 const amount = +value.amount;
-                if (amount > linkedTransaction.amount) return 'Cashback can’t exceed the linked transaction amount.';
+                if (amount > linkedTransaction.amount) return { message: 'Cashback can’t exceed the linked transaction amount.', field: 'amount' };
                 D.cashbacks.push({
                     id: uid(),
                     expenseId: linkedTransaction.id,
@@ -152,8 +152,8 @@
                 account: window.PocketDomain.cashback.depositAccount(transaction, claim.account)
             }, value => {
                 const amount = +value.amount;
-                if (!A(value.account)) return 'Choose a deposit account.';
-                if (transaction && amount > transaction.amount) return 'Cashback can’t exceed the linked transaction amount.';
+                if (!A(value.account)) return { message: 'Choose a deposit account.', field: 'account' };
+                if (transaction && amount > transaction.amount) return { message: 'Cashback can’t exceed the linked transaction amount.', field: 'amount' };
                 claim.amount = amount;
                 claim.account = value.account;
                 if (transaction) {

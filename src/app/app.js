@@ -46,6 +46,7 @@ async function initialize() {
     componentLoader.loadStyle('src/presentation/common/enhancements.css'),
     componentLoader.loadStyle('src/presentation/common/fab/fab.css'),
     componentLoader.loadStyle('src/presentation/common/amount-input/amount-input.css'),
+    componentLoader.loadStyle('src/presentation/common/forms/forms.css'),
     componentLoader.loadScript('src/presentation/common/amount-input/amount-input.js'),
     componentLoader.loadScript('src/presentation/common/enhancements.js'),
     componentLoader.loadScript('src/infrastructure/browser/privacy-mask.js'),

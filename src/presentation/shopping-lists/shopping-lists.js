@@ -3,25 +3,38 @@
 
         function openShoppingForm({ formClass, eyebrow, title, content, submitLabel, onSubmit }) {
             ov(
-                `<div id="f" class="pocket-shopping-form ${formClass}">${window.PocketFormScreenHeader({ close: 'dashboard' })}<div class="form-screen-intro"><small class="form-eyebrow">${esc(eyebrow)}</small><h3>${esc(title)}</h3></div><div class="form-fields">${content}</div><p class="er shopping-form-error" id="er" role="alert" hidden></p><div class="row end shopping-form-actions"><button type="button" class="b1" id="shopping-form-submit">${esc(submitLabel)}</button><button type="button" class="b2" onclick="cl()">Cancel</button></div></div>`
+                `<div id="f" class="pocket-shopping-form ${formClass}">${window.PocketFormScreenHeader({ close: 'dashboard' })}<div class="form-screen-intro"><small class="form-eyebrow">${esc(eyebrow)}</small><h3>${esc(title)}</h3></div><div class="form-fields">${content}</div><p class="er shopping-form-error" id="er" role="alert" tabindex="-1" hidden></p><div class="row end shopping-form-actions"><button type="button" class="b1" id="shopping-form-submit">${esc(submitLabel)}</button><button type="button" class="b2" onclick="cl()">Cancel</button></div></div>`
             );
             $('#ov').classList.add('form-open');
 
             const form = $('#f'),
                 error = form.querySelector('#er'),
                 fields = Array.from(form.querySelectorAll('input')),
+                clearErrorAssociations = () => fields.forEach(field => {
+                    field.removeAttribute('aria-invalid');
+                    const describedBy = (field.getAttribute('aria-describedby') || '').split(/\s+/)
+                        .filter(id => id && id !== error.id);
+                    if (describedBy.length) field.setAttribute('aria-describedby', describedBy.join(' '));
+                    else field.removeAttribute('aria-describedby')
+                }),
                 submit = () => {
                     error.hidden = true;
-                    fields.forEach(field => field.removeAttribute('aria-invalid'));
-                    const message = onSubmit(form);
+                    clearErrorAssociations();
+                    const result = onSubmit(form),
+                        message = typeof result === 'object' && result ? result.message : result;
                     if (message) {
                         error.textContent = message;
                         error.hidden = false;
-                        const invalidField = fields.find(field => field.value.trim() === '');
+                        const invalidField = fields.find(field => field.name === result?.field) ||
+                            fields.find(field => field.value.trim() === '');
                         if (invalidField) {
                             invalidField.setAttribute('aria-invalid', 'true');
+                            const describedBy = (invalidField.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+                            if (!describedBy.includes(error.id)) describedBy.push(error.id);
+                            invalidField.setAttribute('aria-describedby', describedBy.join(' '));
+                            error.dataset.field = invalidField.name;
                             invalidField.focus();
-                        }
+                        } else error.focus();
                         return;
                     }
                     cl();
@@ -31,8 +44,11 @@
 
             form.querySelector('#shopping-form-submit').addEventListener('click', submit);
             fields.forEach(field => field.addEventListener('input', () => {
-                field.removeAttribute('aria-invalid');
+                if (error.dataset.field !== field.name) return;
+                clearErrorAssociations();
                 error.hidden = true;
+                error.textContent = '';
+                delete error.dataset.field
             }));
             form.addEventListener('keydown', event => {
                 if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
@@ -55,9 +71,9 @@
                 content: `<section class="shopping-list-form-card"><span class="shopping-list-form-icon" aria-hidden="true">${ic('shopping-cart')}</span><h4>A list for every little thing.</h4><p>Keep your next shop organized in one place.</p><label for="shopping-list-name">List name *<input id="shopping-list-name" name="name" type="text" value="${esc(name)}" placeholder="Name your list" autocomplete="off"></label></section>`,
                 onSubmit: form => {
                     const value = form.querySelector('[name="name"]').value.trim();
-                    if (!value) return 'List name is required.';
+                    if (!value) return { message: 'List name is required.', field: 'name' };
                     if (D.shoppingLists.some(item => item.id !== id && item.name.toLowerCase() === value.toLowerCase())) {
-                        return 'A shopping list with this name already exists.';
+                        return { message: 'A shopping list with this name already exists.', field: 'name' };
                     }
                     if (list) list.name = value;
                     else D.shoppingLists.push({ id: uid(), name: value, created: today(), items: [] });
@@ -88,10 +104,10 @@
                     const itemName = form.querySelector('[name="name"]').value.trim(),
                         amountValue = form.querySelector('[name="estimatedAmount"]').value.trim(),
                         estimatedAmount = Number(amountValue);
-                    if (!itemName) return 'Item name is required.';
-                    if (!amountValue) return 'Estimated amount is required.';
-                    if (!Number.isFinite(estimatedAmount)) return 'Estimated amount must be a number.';
-                    if (estimatedAmount < 0) return 'Estimated amount can’t be negative.';
+                    if (!itemName) return { message: 'Item name is required.', field: 'name' };
+                    if (!amountValue) return { message: 'Estimated amount is required.', field: 'estimatedAmount' };
+                    if (!Number.isFinite(estimatedAmount)) return { message: 'Estimated amount must be a number.', field: 'estimatedAmount' };
+                    if (estimatedAmount < 0) return { message: 'Estimated amount can’t be negative.', field: 'estimatedAmount' };
                     const itemData = { name: itemName, estimatedAmount };
                     if (existingItem) Object.assign(existingItem, itemData);
                     else list.items.push({ id: uid(), ...itemData, checked: false });

@@ -1,0 +1,67 @@
+#ov.form-open {
+    --pocket-form-field-gap: 14px;
+    --pocket-form-label-gap: 8px;
+    --pocket-form-control-height: 52px;
+    --pocket-form-control-radius: 12px;
+    --pocket-form-label-size: 12px;
+    --pocket-form-control-size: 14px;
+    --pocket-form-action-height: 52px;
+}
+
+#f .form-fields {
+    row-gap: var(--pocket-form-field-gap)
+}
+
+#f .form-fields > label {
+    gap: var(--pocket-form-label-gap);
+    font-size: var(--pocket-form-label-size)
+}
+
+#f .form-fields input:not([type="hidden"]):not([type="checkbox"]):not([type="color"]),
+#f .form-fields textarea,
+#f .form-fields .form-select-trigger {
+    min-height: var(--pocket-form-control-height);
+    border-radius: var(--pocket-form-control-radius);
+    font-size: var(--pocket-form-control-size)
+}
+
+#f .form-fields :is(input, textarea, select, button):focus-visible {
+    outline: 2px solid var(--in);
+    outline-offset: 2px
+}
+
+#f .form-fields [aria-invalid="true"],
+#f .form-fields .div-pocket-amount-input[aria-invalid="true"] {
+    border-color: var(--ex)
+}
+
+#ov.form-open #f > .row.end button {
+    min-height: var(--pocket-form-action-height)
+}
+
+@media (min-width: 761px) {
+    #ov.form-open {
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: #0008
+    }
+
+    #ov.form-open > #ovc {
+        width: min(100%, 560px);
+        height: min(86vh, 760px);
+        min-height: min(480px, calc(100vh - 48px));
+        max-height: calc(100vh - 48px);
+        padding: 0;
+        border: 1px solid var(--bd);
+        border-radius: 24px;
+        background: var(--bg);
+        box-shadow: 0 24px 80px #0005
+    }
+
+    #ov.form-open #f {
+        width: 100%;
+        height: 100%;
+        max-height: none
+    }
+}

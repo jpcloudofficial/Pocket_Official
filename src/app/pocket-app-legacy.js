@@ -443,10 +443,44 @@ function syncDateInput(input) {
             transactionFormReturnToChooser = false,
             modalHistoryClosePending = false,
             modalHistoryActive = false,
-            modalHistorySnapshot = null;
+            modalHistorySnapshot = null,
+            modalReturnFocusTarget = null;
         const modalHistoryClasses = ['form-open', 'report-filter-open', 'quick-add-open'];
         function modalIsOpen() {
             return $('#ov').style.display === 'flex'
+        }
+        function focusModalContent() {
+            const overlay = $('#ov'),
+                content = $('#ovc'),
+                heading = content.querySelector('.form-screen-intro h3, h1, h2, h3, [role="heading"]'),
+                description = content.querySelector('.form-screen-intro p');
+            overlay.removeAttribute('aria-labelledby');
+            overlay.removeAttribute('aria-describedby');
+            if (heading) {
+                if (!heading.id) heading.id = 'pocket-dialog-title';
+                heading.setAttribute('tabindex', '-1');
+                overlay.setAttribute('aria-labelledby', heading.id);
+                if (description) {
+                    if (!description.id) description.id = 'pocket-dialog-description';
+                    overlay.setAttribute('aria-describedby', description.id)
+                }
+                heading.focus({ preventScroll: true });
+                return
+            }
+            const firstControl = content.querySelector('button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])');
+            if (firstControl) firstControl.focus({ preventScroll: true })
+        }
+        function restoreModalFocus() {
+            const target = modalReturnFocusTarget;
+            modalReturnFocusTarget = null;
+            if (target && target !== document.body && target.isConnected && !target.closest('#ov')) {
+                target.focus({ preventScroll: true });
+                return
+            }
+            const fallback = document.querySelector('#m h1, #m h2, #m h3, #m');
+            if (!fallback) return;
+            if (!fallback.hasAttribute('tabindex')) fallback.setAttribute('tabindex', '-1');
+            fallback.focus({ preventScroll: true })
         }
         function hideModal() {
             const overlay = $('#ov');
@@ -457,6 +491,8 @@ function syncDateInput(input) {
             };
             overlay.style.display = 'none';
             overlay.classList.remove(...modalHistoryClasses);
+            overlay.removeAttribute('aria-labelledby');
+            overlay.removeAttribute('aria-describedby');
             const wasLocked = document.body.classList.contains('pocket-modal-open');
             document.body.classList.remove('pocket-modal-open');
             document.body.style.removeProperty('--pocket-modal-scroll-top');
@@ -476,11 +512,14 @@ function syncDateInput(input) {
             transactionFormReturnToChooser = modalHistorySnapshot.transactionFormReturnToChooser;
             modalHistoryActive = true;
             modalHistorySnapshot = null;
+            focusModalContent();
             lu()
         }
         function ov(h) {
             document.querySelectorAll('.pocket-select-overlay').forEach(menu => menu.remove());
-            if (!modalIsOpen()) {
+            const wasOpen = modalIsOpen();
+            if (!wasOpen) {
+                modalReturnFocusTarget = document.activeElement;
                 if (modalHistoryClosePending && history.state?.pocketOverlay) {
                     modalHistoryClosePending = false
                 } else {
@@ -490,6 +529,8 @@ function syncDateInput(input) {
                 modalHistoryActive = true
             }
             $('#ov').classList.remove('report-filter-open');
+            $('#ov').removeAttribute('aria-labelledby');
+            $('#ov').removeAttribute('aria-describedby');
             $('#ovc').classList.remove('dashboard-widget-dialog');
             $('#ovc').innerHTML = h;
             if (!document.body.classList.contains('pocket-modal-open')) {
@@ -498,6 +539,7 @@ function syncDateInput(input) {
             }
             document.body.classList.add('pocket-modal-open');
             $('#ov').style.display = 'flex';
+            focusModalContent();
             lu()
         }
         const cl = () => {
@@ -505,6 +547,7 @@ function syncDateInput(input) {
                 menu.closePicker ? menu.closePicker(false) : menu.remove());
             const wasOpen = modalIsOpen();
             if (wasOpen) hideModal();
+            if (wasOpen) restoreModalFocus();
             modalHistoryActive = false;
             if (wasOpen && history.state?.pocketOverlay) {
                 modalHistoryClosePending = true;
@@ -667,10 +710,10 @@ function syncDateInput(input) {
                     `<input name="${x.k}" type="${x.t||'text'}" value="${esc(v)}" ${x.t==='number'?'step="0.01"':''}${x.placeholder?` placeholder="${esc(x.placeholder)}"`:''}${x.k==='title'?(isRecurringForm?' placeholder="Name this transaction"':vals.type==='income'?' placeholder="Where did it come from?"':vals.type==='transfer'?' placeholder="Name this transfer"':' placeholder="What was it for?"'):''}${x.k==='note'?' placeholder="Add a note..."':''}>`;
                 return `<label data-field="${esc(x.k)}"${x.cls?` class="${esc(x.cls)}"`:''}>${isAccountForm&&(x.k==='icon'||x.hideLabel)?'':x.l}${x.req&&!x.noMark?' *':''}${i}${x.help?`<small class="form-field-help">${esc(x.help)}</small>`:''}</label>`
             };
-            const formError = '<p class="er" id="er" role="alert" hidden></p>',
+            const formError = '<p class="er" id="er" role="alert" tabindex="-1" hidden></p>',
                 hasCashbackTransactionField = isCashbackForm && f.some(field => field.k === 'expenseId');
             const formFields = isAccountForm ?
-            `<div class="form-fields account-form-fields">${f.slice(0, 2).map(fld).join('')}<section class="account-form-card account-balance-card">${f.slice(2, 3).map(fld).join('')}</section><section class="account-form-card account-color-card"><div class="account-color-heading"><span>Account color</span><button type="button" class="account-color-toggle" aria-label="Collapse account color section" aria-expanded="true" aria-controls="account-color-options" onclick="toggleAccountColor(this)">${ic('arrow-up')}</button></div><div class="account-color-fields" id="account-color-options">${f.slice(3).map(x=>fld(x.k==='color'?{...x,hideLabel:true}:x)).join('')}</div></section>${formError}</div>` :
+            `<div class="form-fields account-form-fields">${f.slice(0, 2).map(fld).join('')}<section class="account-form-card account-balance-card">${f.slice(2, 3).map(fld).join('')}</section><section class="account-form-card account-color-card"><div class="account-color-heading"><span>Appearance</span><button type="button" class="account-color-toggle" aria-label="Show account color and icon options" aria-expanded="false" aria-controls="account-color-options" onclick="toggleAccountColor(this)">${ic('arrow-down')}</button></div><div class="account-color-fields" id="account-color-options" hidden>${f.slice(3).map(x=>fld(x.k==='color'?{...x,hideLabel:true}:x)).join('')}</div></section>${formError}</div>` :
                 isBudgetForm ?
                 `<div class="form-fields budget-form-fields"><section class="budget-form-card">${f.map(fld).join('')}</section>${formError}<section class="budget-form-note"><div><b>A plan, not a restriction.</b><p>Budgets are flexible, and you can adjust them whenever your priorities change.</p></div></section></div>` :
                 isCashbackForm ?
@@ -691,10 +734,26 @@ function syncDateInput(input) {
                 `<button type="button" class="b1" id="sv">${esc(displaySaveLabel)}</button><button type="button" class="b2" onclick="cl()">Cancel</button>` :
                 `<button type="button" class="b2" onclick="cl()">Cancel</button><button type="button" class="b1" id="sv">${esc(displaySaveLabel)}</button>`;
             ov(
-            `<div id="f"${formClasses ? ` class="${formClasses}"` : ''}>${window.PocketFormScreenHeader({ back: isTransactionForm ? 'transaction' : 'close' })}<div class="form-screen-intro"><small class="form-eyebrow">${esc(displayEyebrow)}</small><h3>${esc(displayTitle)}</h3>${displayDescription?`<p>${esc(displayDescription)}</p>`:''}</div>${formFields}<div class="row end">${formActions}</div></div>`);
+            `<div id="f"${formClasses ? ` class="${formClasses}"` : ''}>${window.PocketFormScreenHeader({ back: isTransactionForm ? 'transaction' : 'close' })}<div class="form-screen-intro"><small class="form-eyebrow">${esc(displayEyebrow)}</small><h3 id="form-title" tabindex="-1">${esc(displayTitle)}</h3>${displayDescription?`<p id="form-description">${esc(displayDescription)}</p>`:''}</div>${formFields}<div class="row end">${formActions}</div></div>`);
             $('#ov').classList.add('form-open');
             const F = $('#f'),
                 el = k => F.querySelector('[name="' + k + '"]'),
+                formControlFor = key => {
+                    const label = Array.from(F.querySelectorAll('label[data-field]'))
+                        .find(field => field.dataset.field === key);
+                    return label && label.querySelector('.form-select-trigger, .form-type-tabs button[role="tab"], .color-hex-input, input:not([type="hidden"]):not([type="checkbox"]):not([type="color"]), textarea, select:not([hidden]), button')
+                },
+                removeErrorReference = key => {
+                    const control = formControlFor(key);
+                    if (!control) return;
+                    control.removeAttribute('aria-invalid');
+                    const describedBy = (control.getAttribute('aria-describedby') || '').split(/\s+/)
+                        .filter(id => id && id !== 'er');
+                    if (describedBy.length) control.setAttribute('aria-describedby', describedBy.join(' '));
+                    else control.removeAttribute('aria-describedby');
+                    const amountInput = control.closest('.div-pocket-amount-input');
+                    if (amountInput) amountInput.removeAttribute('aria-invalid')
+                },
                 get = () => {
                     const o = {};
                     f.forEach(x => {
@@ -703,13 +762,46 @@ function syncDateInput(input) {
                     });
                     return o
                 },
-                er = m => {
+                clearCurrentError = () => {
+                    const error = $('#er'),
+                        fields = (error.dataset.fields || '').split(',').filter(Boolean);
+                    fields.forEach(removeErrorReference);
+                    error.textContent = '';
+                    error.hidden = true;
+                    delete error.dataset.fields;
+                    F.classList.remove('has-error')
+                },
+                er = (m, fieldKeys) => {
                     const error = $('#er');
+                    clearCurrentError();
                     error.textContent = m;
                     error.hidden = false;
+                    const keys = (Array.isArray(fieldKeys) ? fieldKeys : fieldKeys ? [fieldKeys] : [])
+                        .filter(key => f.some(field => field.k === key));
+                    error.dataset.fields = keys.join(',');
                     F.classList.add('has-error');
                     error.scrollIntoView({ block: 'nearest' })
+                    const controls = keys.map(formControlFor).filter(Boolean);
+                    controls.forEach(control => {
+                        control.setAttribute('aria-invalid', 'true');
+                        const describedBy = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+                        if (!describedBy.includes(error.id)) describedBy.push(error.id);
+                        control.setAttribute('aria-describedby', describedBy.join(' '));
+                        const amountInput = control.closest('.div-pocket-amount-input');
+                        if (amountInput) amountInput.setAttribute('aria-invalid', 'true')
+                    });
+                    if (controls[0]) controls[0].focus();
+                    else error.focus()
                 };
+            F.querySelectorAll('label[data-field]').forEach(label => {
+                const key = label.dataset.field;
+                label.querySelectorAll('input, textarea, select, button').forEach(control => {
+                    ['input', 'change'].forEach(eventName => control.addEventListener(eventName, () => {
+                        const errorFields = ($('#er').dataset.fields || '').split(',').filter(Boolean);
+                        if (errorFields.includes(key)) clearCurrentError()
+                    }))
+                })
+            });
             F.querySelectorAll('.form-select-trigger').forEach(trigger => {
                 const pickerOptions = JSON.parse(trigger.dataset.pickerOptions || '{}');
                 if (pickerOptions.mode === 'search') trigger.setAttribute('aria-haspopup', 'dialog');
@@ -737,17 +829,20 @@ function syncDateInput(input) {
             const go2 = () => {
                 const v = get();
                 for (const x of f) {
-                    if (x.req && !v[x.k]) return er(x.l + ' is required');
+                    if (x.req && !v[x.k]) return er(x.l + ' is required', x.k);
                     if (x.t === 'number' && v[x.k] !== '') {
                         const n = +v[x.k];
-                        if (isNaN(n)) return er(x.l + ' must be a number');
-                        if (!x.neg && n < 0) return er(x.l + ' can’t be negative');
-                        if (x.pos && n <= 0) return er(x.l + ' must be greater than 0')
+                        if (isNaN(n)) return er(x.l + ' must be a number', x.k);
+                        if (!x.neg && n < 0) return er(x.l + ' can’t be negative', x.k);
+                        if (x.pos && n <= 0) return er(x.l + ' must be greater than 0', x.k)
                     }
-                    if (x.t === 'color' && !okCol(v[x.k])) return er(x.l + ' must be a 6-digit hex color, such as #2563eb');
+                    if (x.t === 'color' && !okCol(v[x.k])) return er(x.l + ' must be a 6-digit hex color, such as #2563eb', x.k);
                 }
                 const m = submit(v);
-                if (m) return er(m);
+                if (m) {
+                    if (typeof m === 'object' && typeof m.message === 'string') return er(m.message, m.fields || m.field);
+                    return er(m)
+                }
                 cl();
                 save();
                 render()
@@ -895,8 +990,8 @@ function syncDateInput(input) {
             }, initial, v => {
                 const transfer = v.type === 'transfer';
                 const startChanged = rule && (rule.start !== v.start || rule.frequency !== v.frequency);
-                if (transfer && v.acc === v.to) return 'Choose two different accounts';
-                if (!transfer && !C(v.cat)) return 'Choose a category';
+                if (transfer && v.acc === v.to) return { message: 'Choose two different accounts', fields: ['to', 'acc'] };
+                if (!transfer && !C(v.cat)) return { message: 'Choose a category', field: 'cat' };
                 const next = rule && !startChanged
                     ? rule.next
                     : rule
@@ -1600,7 +1695,7 @@ function syncDateInput(input) {
             if (!content) throw new Error('Account color section content is missing');
             content.hidden = expanded;
             button.setAttribute('aria-expanded', String(!expanded));
-            button.setAttribute('aria-label', `${expanded ? 'Expand' : 'Collapse'} account color section`);
+            button.setAttribute('aria-label', `${expanded ? 'Show' : 'Hide'} account color and icon options`);
             button.innerHTML = ic(expanded ? 'arrow-down' : 'arrow-up')
         }
 
