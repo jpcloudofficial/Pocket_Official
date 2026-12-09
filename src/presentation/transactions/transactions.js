@@ -123,16 +123,16 @@
                         isTransfer = values.type === 'transfer',
                         title = values.title || 'Transfer',
                         cashbackAmount = +values.cashbackAmount || 0;
-                    if (cashbackAmount > 0 && values.type !== 'expense' && !isTransfer) return 'Cashback can only be added to an expense or transfer.';
-                    if (cashbackAmount > amount) return 'Cashback can’t exceed the transaction amount.';
-                    if (cashbackAmount > 0 && !A(values.acc)) return 'Choose an account for the cashback deposit.';
-                    if (linkedCashback && values.type !== 'expense' && !isTransfer) return 'Remove the linked cashback claim before changing this transaction type.';
-                    if (linkedCashback && cashbackAmount > 0 && amount < cashbackAmount) return 'This transaction amount is below its cashback claim.';
+                    if (cashbackAmount > 0 && values.type !== 'expense' && !isTransfer) return { message: 'Cashback can only be added to an expense or transfer.', field: 'type' };
+                    if (cashbackAmount > amount) return { message: 'Cashback can’t exceed the transaction amount.', fields: ['cashbackAmount', 'amount'] };
+                    if (cashbackAmount > 0 && !A(values.acc)) return { message: 'Choose an account for the cashback deposit.', field: 'acc' };
+                    if (linkedCashback && values.type !== 'expense' && !isTransfer) return { message: 'Remove the linked cashback claim before changing this transaction type.', field: 'type' };
+                    if (linkedCashback && cashbackAmount > 0 && amount < cashbackAmount) return { message: 'This transaction amount is below its cashback claim.', fields: ['amount', 'cashbackAmount'] };
                     if (isTransfer) {
-                        if (values.acc === values.to) return 'Choose two different accounts';
+                        if (values.acc === values.to) return { message: 'Choose two different accounts', fields: ['to', 'acc'] };
                         const account = A(values.acc),
                             balance = bal(account, today(), id);
-                        if (!od(account) && balance < amount) return `Insufficient funds in ${account.name} (${peso(balance)} available)`
+                        if (!od(account) && balance < amount) return { message: `Insufficient funds in ${account.name} (${peso(balance)} available)`, field: 'amount' }
                     }
                     const signature = [values.type, amount, values.date, values.acc, title, isTransfer ? values.to : ''].join('|');
                     if (!transaction && window._dup !== signature && D.tx.some(item => item.type === values.type && item.amount === amount && item

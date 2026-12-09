@@ -45,6 +45,19 @@
     border-color: var(--in);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--in) 18%, transparent)
 }
+@media (max-width: 380px) {
+    #f.pocket-transaction-form .form-fields {
+        grid-template-columns: minmax(0, 1fr);
+        column-gap: 0
+    }
+
+    #f.pocket-transaction-form .form-fields > label[data-field="cat"],
+    #f.pocket-transaction-form .form-fields > label[data-field="acc"],
+    #f.pocket-transaction-form .form-fields > label[data-field="date"],
+    #f.pocket-transaction-form .form-fields > label[data-field="time"] {
+        grid-column: 1 / -1
+    }
+}
 .pocket-fab-menu{
             position: fixed;
             right: 22px;
