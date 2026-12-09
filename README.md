@@ -77,30 +77,35 @@ The bottom navigation is a shared component at `src/presentation/common/navigati
 
 ## Data and Firebase
 
-The local data key remains `pera.v1`. A backup/replacement is cleaned and normalized before it is loaded. Firebase synchronization is isolated in `src/infrastructure/firebase/firebase-sync.js`.
+The local data key remains `pera.v1`. The repository migrates saved data to the current schema version before the legacy runtime normalizes it. If saved data cannot be read, Pocket preserves the raw value, pauses local writes and cloud sync, and asks the user to download the recovery copy, import a backup, or explicitly start fresh. Recovery copies are retained in local storage, with up to three distinct copies kept.
 
-The local-storage data source, repository contract, and repository implementation live in `src/data/storage`, `src/domain/repositories`, and `src/data/repositories`.
+The local-storage data source, repository contract, and repository implementation live in `src/data/storage`, `src/domain/repositories`, and `src/data/repositories`. Firebase synchronization is isolated in `src/infrastructure/firebase/firebase-sync.js` and resumes after the recovery choice is completed.
 
 ## Development
 
 Serve the repository with any static server from the repository root. ES modules and Firebase imports require HTTP or HTTPS; opening `index.html` with `file://` is not supported for the full modular runtime.
 
 ```powershell
+npm test
 python -m http.server 8080
 ```
 
 Open `http://localhost:8080`.
 
+The test suite uses Node's built-in test runner and requires Node.js 18 or newer. During deployment, `scripts/generate-service-worker.js` builds the precache list from `_site` and derives the cache name from asset paths and contents, so new assets and updates are included automatically.
+
 ## Verification
 
 Before deployment:
 
-1. Confirm all navigation views render.
-2. Record, edit, delete, and transfer transactions.
-3. Add accounts, budgets, goals, categories, and shopping lists.
-4. Refresh and confirm `pera.v1` persists.
-5. Test theme and date-format settings.
-6. Test report filters and Chart.js rendering.
-7. Test backup export/import.
-8. Test Firebase sign-in and synchronization if Firebase is configured.
-9. Reload in an offline browser session and confirm PWA assets are available.
+1. Run `npm test`.
+2. Confirm all navigation views render.
+3. Record, edit, delete, and transfer transactions.
+4. Add accounts, budgets, goals, categories, and shopping lists.
+5. Refresh and confirm `pera.v1` persists.
+6. Test theme and date-format settings.
+7. Test report filters and Chart.js rendering.
+8. Test backup export/import.
+9. With malformed saved data, verify the recovery prompt preserves the raw copy and prevents writes or cloud sync until a choice is made.
+10. Test Firebase sign-in and synchronization if Firebase is configured.
+11. Reload in an offline browser session and confirm PWA assets are available.

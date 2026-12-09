@@ -143,6 +143,7 @@ function serializeCurrentData() {
 }
 
 function queueSave(data) {
+  if (window.pocketApp?.hasPendingDataRecovery?.()) return;
   if (!user || !stateRef || !syncReady || applyingRemote) return;
   const serialized = JSON.stringify(data);
   if (serialized === lastSyncedJson && !pendingJson) return;
@@ -256,6 +257,9 @@ function startCategoryRuleListener() {
 }
 
 function applyRemoteData(data) {
+  if (window.pocketApp?.hasPendingDataRecovery?.()) {
+    throw new Error('Resolve local data recovery before applying Firestore data.');
+  }
   const normalized = normalizeRemoteData(data);
   const incomingJson = JSON.stringify(normalized);
   const localJson = serializeCurrentData();
@@ -281,6 +285,7 @@ function applyRemoteData(data) {
 }
 
 function handleRemoteSnapshot(snapshot) {
+  if (window.pocketApp?.hasPendingDataRecovery?.()) return;
   if (!snapshot.exists() || snapshot.metadata.hasPendingWrites) return;
   try {
     const remoteData = normalizeRemoteData(snapshot.data().data);
@@ -308,6 +313,13 @@ function startRemoteListener() {
 }
 
 async function syncUserData(currentUser, generation) {
+  if (window.pocketApp?.hasPendingDataRecovery?.()) {
+    syncReady = false;
+    stateRef = null;
+    statusMessage = 'Cloud sync is paused until local data recovery is resolved.';
+    showError('Choose whether to import a backup or start fresh before syncing cloud data.');
+    return;
+  }
   syncReady = false;
   stateRef = firestoreSdk.doc(database, 'users', currentUser.uid, 'app', 'current');
   statusMessage = 'Loading your Firestore data…';
@@ -478,6 +490,10 @@ document.addEventListener('click', event => {
 new MutationObserver(updatePanel).observe(main, { childList: true });
 window.pocketCloud = { queueSave, refreshProfile: updateProfileCard };
 updatePanel();
+
+window.addEventListener('pocket:data-recovered', () => {
+  if (user) syncUserData(user, authGeneration);
+});
 
 window.addEventListener('online', () => {
   if (user && !syncReady) syncUserData(user, authGeneration);

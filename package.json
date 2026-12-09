@@ -1,0 +1,8 @@
+{
+  "name": "pocket-official",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

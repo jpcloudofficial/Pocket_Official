@@ -168,11 +168,22 @@ ${window.PocketFormScreenHeader({ back: 'close', close: 'dismiss' })}
         function reportLegend(series) {
             return `<div class="report-legend">${series.map(item => `<span><i style="--report-color:${item.color}"></i>${esc(item.name)}</span>`).join('')}</div>`
         }
+        function reportChartSummary(series, buckets) {
+            const range = `${fd(buckets[0].start)} to ${fd(buckets[buckets.length - 1].end)}`,
+                seriesSummaries = series.map(item => {
+                    const peakIndex = item.values.reduce((highestIndex, value, index) =>
+                            value > item.values[highestIndex] ? index : highestIndex, 0),
+                        peakBucket = buckets[peakIndex];
+                    return `${item.name}: ${peso(item.values.reduce((total, value) => total + value, 0))} total; highest at ${peso(item.values[peakIndex])} in ${peakBucket.label}.`
+                });
+            return `Period ${range}. ${seriesSummaries.join(' ')}`
+        }
         const chartConfigAttribute = config => `data-chart-config="${esc(JSON.stringify(config))}"`;
         function reportLineChart(buckets, series, emptyMessage, area = false) {
             if (!buckets.length || !series.some(item => item.values.some(value => value !== 0))) return reportEmpty(emptyMessage);
-            const config = { kind: 'line', buckets, series, area };
-            return `<div class="report-line-chart"><canvas class="report-line-canvas" role="img" aria-label="Line chart" ${chartConfigAttribute(config)}>Line chart</canvas></div>${reportLegend(series)}`
+            const config = { kind: 'line', buckets, series, area },
+                summary = reportChartSummary(series, buckets);
+            return `<div class="report-line-chart"><canvas class="report-line-canvas" role="img" aria-label="${esc(summary)}" ${chartConfigAttribute(config)}>Line chart</canvas></div>${reportLegend(series)}`
         }
         function reportBarChart(buckets, series, emptyMessage, options = {}) {
             if (!buckets.length || !series.some(item => item.values.some(value => value !== 0))) return reportEmpty(emptyMessage);
@@ -185,7 +196,7 @@ ${window.PocketFormScreenHeader({ back: 'close', close: 'dismiss' })}
                 barWidth = Math.max(2, groupWidth * .66 / series.length),
                 tickIndexes = new Set([0, ...Array.from({ length: 4 }, (_, index) =>
                     Math.round((buckets.length - 1) * (index + 1) / 5)), buckets.length - 1]);
-            let svg = `<svg viewBox="0 0 ${width} ${height}" class="ch report-chart" role="img" aria-label="${compact ? 'Grouped income and expenses chart' : 'Bar chart'}">`;
+            let svg = `<svg viewBox="0 0 ${width} ${height}" class="ch report-chart" role="img" aria-label="${esc(reportChartSummary(series, buckets))}">`;
             if (!compact) {
                 for (let index = 0; index <= 4; index++) {
                     const value = low + (high - low) * (4 - index) / 4, yy = y(value);
@@ -212,7 +223,8 @@ ${window.PocketFormScreenHeader({ back: 'close', close: 'dismiss' })}
                 height = Math.max(100, values.length * rowHeight + 20),
                 baseline = left + (width - left - right) / 2,
                 half = (width - left - right) / 2;
-            let svg = `<svg viewBox="0 0 ${width} ${height}" class="ch report-account-chart" role="img" aria-label="Horizontal bar chart of account balances">`;
+            const summary = values.map(({ account, value }) => `${account.name}: ${peso(value)}`).join('. ');
+            let svg = `<svg viewBox="0 0 ${width} ${height}" class="ch report-account-chart" role="img" aria-label="${esc(`Account balances on ${fd(endDate)}. ${summary}`)}">`;
             svg += `<line x1="${baseline}" x2="${baseline}" y1="8" y2="${height-8}" class="report-gridline"/>`;
             values.forEach(({ account, value }, index) => {
                 const y = 16 + index * rowHeight,
