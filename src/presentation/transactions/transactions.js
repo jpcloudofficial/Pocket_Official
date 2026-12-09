@@ -9,6 +9,10 @@
             transactionFilterHideHandler = null;
 
         function transactionForm(id) {
+            if (!id && !D.acc.length) {
+                ov(`<h3>Add an account first</h3><p>Transactions need an account to track where money comes from or goes.</p><div class="row end"><button type="button" class="b2" onclick="cl()">Not now</button><button type="button" class="b1" onclick="cl();accForm()">Add account</button></div>`);
+                return
+            }
             window._dup = '';
             const transaction = id ? D.tx.find(item => item.id === id) : null,
                 linkedCashback = transaction && D.cashbacks.find(claim => claim.expenseId === transaction.id);
@@ -178,7 +182,13 @@
                 L = sorted().filter(t => (!q || t.title.toLowerCase().includes(q)) && (!U.c || t.cat === U.c) && (!U
                         .a || t.acc === U.a || t.to === U.a) && (!U.ty || (U.ty === 'flow' ? t.type !== 'transfer' : t.type === U.ty)) && (!U.tf || t.date >= U
                     .tf) && (!U.tt || t.date <= U.tt));
-            if (!L.length) return '<div class="empty transaction-empty">No transactions match. Try clearing a filter or add one.</div>';
+            if (!L.length) {
+                const hasFilters = Boolean(q || U.c || U.a || U.ty || U.tf || U.tt);
+                const clearFiltersAction = hasFilters ?
+                    '<button type="button" class="b2 transaction-clear-filters" onclick="PocketFeatures.tx.clearFilters()">Clear filters</button>' :
+                    '';
+                return `<div class="empty transaction-empty">${hasFilters ? 'No transactions match these filters.' : 'No transactions yet. Add one to start building your history.'}${clearFiltersAction}</div>`
+            }
             const transactions = L.slice(0, txPageLimit);
             const now = new Date(),
                 todayDate = iso(now),
@@ -207,6 +217,17 @@
             if (!list) return;
             list.innerHTML = txList();
             lu()
+        }
+
+        function clearFilters() {
+            U.q = '';
+            U.c = '';
+            U.a = '';
+            U.ty = '';
+            U.tf = '';
+            U.tt = '';
+            txPageLimit = TRANSACTION_PAGE_SIZE;
+            render()
         }
 
         function resetPage() {
@@ -378,6 +399,7 @@
 
     Object.assign(V.tx, {
         openForm: transactionForm,
+        clearFilters,
         refreshList,
         resetPage,
         toggleFilters,

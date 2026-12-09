@@ -38,6 +38,9 @@
     color: var(--tx);
     opacity: 1
 }
+#m[data-view="tx"] .transaction-clear-filters{
+    margin-top: 12px
+}
 #f.pocket-transaction-form .transaction-cashback-amount-input:focus-within{
     border-color: var(--in);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--in) 18%, transparent)

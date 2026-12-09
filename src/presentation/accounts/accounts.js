@@ -22,12 +22,13 @@
                 return `<article class="account-stack-card${isFront ? ' is-front' : ''}" data-account-id="${esc(account.id)}" style="--account-accent:${esc(account.color)};--stack-offset:${index * stackGap}px;z-index:${index}"><div class="account-stack-card-heading"><div class="account-stack-name"><span class="account-stack-icon">${ic(account.icon || 'wallet')}</span><span class="account-stack-name-copy"><b>${esc(account.name)}</b><small>${esc(account.type)}</small></span></div><b class="account-stack-balance" style="color:${balance < 0 ? 'var(--ex)' : 'var(--tx)'}">${pesoBalance(balance)}</b></div><div class="account-stack-card-footer"><small>${balanceNote}</small>${actions}</div></article>`
             }).join('');
             const accountCount = `${accounts.length} ${accounts.length === 1 ? 'account' : 'accounts'}`;
+            const emptyAccounts = '<div class="empty accounts-empty">Add an account to track its balance and use it in transactions.</div>';
             const stackView = accounts.length ?
                 `<div class="account-stack-wrap"><div class="account-stack-footer"><small>Swipe sideways to switch accounts.</small></div><div class="account-stack" role="region" aria-label="Account cards. Swipe sideways to switch accounts." tabindex="0" style="height:${stackHeight}px">${cards}</div></div>` :
-                '<div class="empty accounts-empty">No accounts yet. Add one to get started.</div>';
+                emptyAccounts;
             const accountContent = accountViewMode === 'list' ?
                 accounts.length ? `<div class="accounts-list">${accountRows}</div>` :
-                    '<div class="empty accounts-empty">No accounts yet. Add one to get started.</div>' :
+                    emptyAccounts :
                 stackView;
             return `${window.PocketPageHeader({ eyebrow: 'EVERY BALANCE, TOGETHER', title: 'Accounts' })}<div class="accounts-page"><section class="accounts-balance-card" aria-label="Account balance summary"><small>Total balance · ${accountCount}</small><strong>${pesoBalance(totalBalance)}</strong><div><span>Savings</span><b>${pesoBalance(savingsBalance)}</b></div></section><div class="accounts-list-heading"><h3>Your accounts</h3><button type="button" class="accounts-view-toggle" onclick="toggleAccountViewMode()" aria-label="Switch to ${accountViewMode === 'list' ? 'card' : 'list'} view">${accountViewMode === 'list' ? 'List view' : 'Card view'}<span>${ic('chevron-down')}</span></button></div>${accountContent}</div>`
         };

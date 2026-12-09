@@ -330,9 +330,9 @@
 #m[data-view="dash"] .dashboard-balance-card{
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 10px;
             margin-top: 0;
-            padding: 20px;
+            padding: 24px;
             overflow: visible;
             border-radius: 20px;
             background: #b8ef76;
@@ -346,7 +346,7 @@
         }
 #m[data-view="dash"] .dashboard-balance-label small{
             color: #102015;
-            font-size: 13px
+            font-size: 16px
         }
 #m[data-view="dash"] .dashboard-balance-card .pocket-privacy-button{
             top: 14px;
@@ -369,12 +369,12 @@
 #m[data-view="dash"] .dashboard-balance-card .hb{
             margin: 0;
             color: #102015;
-            font-size: 38px;
-            line-height: 1.45
+            font-size: clamp(38px, 12vw, 56px);
+            line-height: 1.2
         }
 #m[data-view="dash"] .dashboard-balance-card .pocket-summary-amounts{
             color: #344831;
-            font-size: 11px
+            font-size: 14px
         }
 #m[data-view="dash"] .dashboard-balance-card .two{
             margin: 0;
@@ -383,11 +383,11 @@
 #m[data-view="dash"] .dashboard-balance-card .two > div{
             display: flex;
             flex-direction: column;
-            gap: 12px
+            gap: 8px
         }
 #m[data-view="dash"] .dashboard-balance-card .two small{
             color: #344831;
-            font-size: 11px
+            font-size: 14px
         }
 #m[data-view="dash"] .dashboard-balance-card .two small .ic{
             width: 14px;
@@ -396,7 +396,7 @@
         }
 #m[data-view="dash"] .dashboard-balance-card .hn{
             color: #102015 !important;
-            font-size: 20px;
+            font-size: 24px;
             line-height: 1.35
         }
 #m[data-view="dash"] .dashboard-add-button{
@@ -415,6 +415,9 @@
             font-size: 15px;
             font-weight: 700;
             cursor: pointer
+        }
+#m[data-view="dash"] .dashboard-add-button.dashboard-add-button--mobile{
+            border-radius: 999px
         }
 #m[data-view="dash"] .dashboard-add-button:hover{
             background: #c5f58f

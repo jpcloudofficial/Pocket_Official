@@ -87,6 +87,7 @@ function syncDateInput(input) {
         ];
         const defaultDashboardWidgets = () => Object.fromEntries(DASHBOARD_WIDGETS.map(([id, , enabled]) => [id, enabled]));
         let D, onboardingState = null, onboardingActive = false, onboardingPersistenceError = false,
+            dataRecoveryRequired = false, dataRecoveryRaw = null, dataRecoveryMessage = '',
             demoMode = false, demoReturnData = null, demoReturnView = 'dash', demoReturnOnboarding = false,
             accountStackOrder = [], accountStackSignature = '',
             accountViewMode = 'list', budgetMonthOffset = 0, U = {
@@ -275,12 +276,25 @@ function syncDateInput(input) {
             d.goals.forEach(g => g.current = 0);
             d.v3 = 1
         };
+        function freshPocketData() {
+            const data = seed();
+            zero(data);
+            data.acc = [];
+            data.budgets = {};
+            data.goals = [];
+            data.theme = 'dark';
+            data.financialPeriod = 'monthly';
+            data.v2 = 1;
+            return window.PocketDomain.migratePocketData(data)
+        }
         let sf = 0;
         const save = () => {
+            if (dataRecoveryRequired) return;
             if (demoMode) {
                 if (demoReturnData) {
                     try {
-                        localStorage.setItem(K, JSON.stringify(demoReturnData))
+                        demoReturnData = window.PocketDomain.migratePocketData(demoReturnData);
+                        window.PocketDataRepository.save(demoReturnData)
                     } catch (e) {
                         if (!sf) {
                             sf = 1;
@@ -293,7 +307,8 @@ function syncDateInput(input) {
                 return
             }
             try {
-                localStorage.setItem(K, JSON.stringify(D))
+                D = window.PocketDomain.migratePocketData(D);
+                window.PocketDataRepository.save(D)
             } catch (e) {
                 if (!sf) {
                     sf = 1;
@@ -508,14 +523,18 @@ function syncDateInput(input) {
         const wireSelectPicker = (...args) => window.PocketDropdowns.wireSelectPicker(...args),
             wireRenderedSelects = root => window.PocketDropdowns.wireRenderedSelects(root);
 
-        function ask(msg, fn, ok = 'Delete') {
+        function ask(msg, fn, ok = 'Delete', onCancel = null) {
             window._f = () => {
                 cl();
                 fn();
                 save();
                 render()
             };
-            ov(`<h3>${msg}</h3><div class="row end"><button class="b2" onclick="cl()">Cancel</button><button class="b1" style="background:var(--ex)" onclick="_f()">${ok}</button></div>`)
+            window._cancel = () => {
+                cl();
+                if (onCancel) onCancel()
+            };
+            ov(`<h3>${msg}</h3><div class="row end"><button class="b2" onclick="_cancel()">Cancel</button><button class="b1" style="background:var(--ex)" onclick="_f()">${ok}</button></div>`)
         }
         const info = m => ov(`<h3>${m}</h3><div class="row end"><button class="b1" onclick="cl()">OK</button></div>`);
 
@@ -1973,8 +1992,15 @@ function syncDateInput(input) {
                 d = clean(JSON.parse($('#ta').value))
             } catch (e) {}
             if (!d) return $('#er').textContent = 'That doesn’t look like a valid Pocket backup.';
+            const recovering = dataRecoveryRequired;
             ask('Replace all your current data with this backup?', () => {
                 D = d;
+                if (recovering) {
+                    dataRecoveryRequired = false;
+                    dataRecoveryRaw = null;
+                    dataRecoveryMessage = '';
+                    window.setTimeout(() => window.dispatchEvent(new CustomEvent('pocket:data-recovered')), 0)
+                }
                 processRecurring();
                 if (onboardingActive && onboardingState && !demoMode) {
                     onboardingActive = false;
@@ -1985,7 +2011,34 @@ function syncDateInput(input) {
                     U.v = 'dash';
                     persistOnboardingState()
                 }
-            }, 'Restore')
+            }, 'Restore', recovering ? showDataRecoveryPrompt : null)
+        }
+
+        function showDataRecoveryPrompt() {
+            const recoveryStatus = dataRecoveryMessage
+                ? `<p class="settings-note">${esc(dataRecoveryMessage)}</p>`
+                : '';
+            const downloadAction = dataRecoveryRaw !== null
+                ? '<button type="button" class="b2" onclick="downloadRecoveryCopy()">Download preserved data</button>'
+                : '<small>A raw recovery copy is unavailable. You can still import a Pocket backup.</small>';
+            ov(`<h3>Saved data needs recovery</h3><p>Your existing local data could not be opened. Normal saves and cloud sync are paused so it will not be replaced without your choice.</p>${recoveryStatus}<div class="settings-actions">${downloadAction}<label class="settings-note">Import a Pocket backup<input type="file" accept=".json,application/json" onchange="rf(this)"></label><textarea id="ta" rows="8" aria-label="Pocket backup contents" placeholder="Choose a backup file or paste its contents"></textarea><p class="er" id="er"></p></div><div class="row end"><button type="button" class="b2" onclick="doRestore()">Import backup</button><button type="button" class="b1" onclick="startFreshAfterRecovery()">Start fresh</button></div>`)
+        }
+
+        function downloadRecoveryCopy() {
+            if (dataRecoveryRaw === null) return;
+            dl(`pocket-recovery-${today()}.json`, dataRecoveryRaw, 'application/json')
+        }
+
+        function startFreshAfterRecovery() {
+            if (!dataRecoveryRequired) return;
+            D = freshPocketData();
+            dataRecoveryRequired = false;
+            dataRecoveryRaw = null;
+            dataRecoveryMessage = '';
+            cl();
+            save();
+            render();
+            window.dispatchEvent(new CustomEvent('pocket:data-recovered'))
         }
         function showSetupInstructions() {
             ov(`<h3>Getting started</h3><p class="settings-note">Start with your accounts, then record income or expenses. Budgets and savings goals are optional and can be changed any time.</p><div class="settings-actions"><button type="button" class="b2" onclick="cl();go('acc');accForm()">${ic('wallet')} Add an account</button><button type="button" class="b2" onclick="cl();go('tx');quickAdd('expense')">${ic('file-text')} Record a transaction</button><button type="button" class="b2" onclick="cl();go('bud');budForm()">${ic('gauge')} Set a budget</button><button type="button" class="b2" onclick="cl();go('goal');goalForm()">${ic('target')} Create a savings goal</button><button type="button" class="b2" onclick="cl();go('cat')">${ic('tag')} Customize categories</button></div><div class="row end" style="margin-top:12px"><button type="button" class="b1" onclick="cl()">Done</button></div>`)
@@ -2284,6 +2337,12 @@ function syncDateInput(input) {
                 ? state.pocketOnboardingDepth
                 : -1;
             if (modalIsOpen() && !state?.pocketOverlay) {
+                if (dataRecoveryRequired) {
+                    modalHistoryClosePending = false;
+                    modalHistoryActive = true;
+                    updateViewHistory(U.v, true, { pocketOverlay: true });
+                    return
+                }
                 modalHistoryActive = false;
                 modalHistoryClosePending = false;
                 const backButton = $('#ov .form-screen-arrow');
@@ -2482,11 +2541,13 @@ function syncDateInput(input) {
 
         function clean(d) {
             if (!d || !Array.isArray(d.acc) || !Array.isArray(d.tx) || !Array.isArray(d.cats)) return null;
+            d = window.PocketDomain.migratePocketData(d);
             const dashboardWidgets = d.dashboardWidgets && typeof d.dashboardWidgets === 'object' ? d.dashboardWidgets : {};
             const expenseIds = new Set(d.tx.filter(t =>
                 t && okId(t.id) && okD(t.date) && t.type === 'expense'
             ).map(t => t.id));
             return {
+                schemaVersion: d.schemaVersion,
                 name: sx(d.name, 32).trim(),
                 profileAccent: PROFILE_COLORS.some(([, color]) => color === d.profileAccent) ? d.profileAccent : PROFILE_COLORS[0][1],
                 profilePhoto: typeof d.profilePhoto === 'string' &&
@@ -2603,9 +2664,11 @@ function syncDateInput(input) {
         window.pocketApp = {
             getData: () => demoMode ? demoReturnData : D,
             normalizeData: clean,
+            hasPendingDataRecovery: () => dataRecoveryRequired,
             uploadProfilePhoto,
             removeProfilePhoto,
             replaceFromCloud: data => {
+                if (dataRecoveryRequired) throw new Error('Resolve local data recovery before applying cloud data.');
                 if (demoMode) {
                     demoReturnData = data;
                     if (demoReturnOnboarding && onboardingState && !onboardingState.completed) {
@@ -2634,26 +2697,32 @@ function syncDateInput(input) {
         };
         let hasValidSavedData = false;
         try {
-            const storedData = localStorage.getItem(K);
-            D = storedData ? clean(JSON.parse(storedData)) : null;
+            const storedData = window.PocketDataRepository.load();
+            D = storedData ? clean(storedData) : null;
+            if (storedData && !D) throw new Error('Saved Pocket data does not match the expected format.');
             hasValidSavedData = !!D
-        } catch (e) {
-            D = null
-        }
-        if (!D) {
+        } catch (error) {
+            D = null;
+            dataRecoveryRequired = true;
+            dataRecoveryMessage = `Pocket could not load its saved data: ${error.message}`;
             try {
-                const raw = localStorage.getItem(K);
-                if (raw) localStorage.setItem(K + '.old', raw)
-            } catch (e) {}
-            D = seed();
-            zero(D);
-            D.acc = [];
-            D.budgets = {};
-            D.goals = [];
-            D.theme = 'dark';
-            D.financialPeriod = 'monthly';
-            D.v2 = 1
+                dataRecoveryRaw = typeof error.rawValue === 'string'
+                    ? error.rawValue
+                    : window.PocketDataRepository.readRaw();
+            } catch (readError) {
+                dataRecoveryMessage += ` The raw data could not be read: ${readError.message}`;
+            }
+            if (dataRecoveryRaw !== null) {
+                try {
+                    const recoveryKey = window.PocketDataRepository.saveRecoveryCopy(dataRecoveryRaw);
+                    dataRecoveryMessage += ` A recovery copy was preserved as ${recoveryKey}.`;
+                } catch (backupError) {
+                    console.error('Unable to preserve local recovery data', backupError);
+                    dataRecoveryMessage += ` Pocket could not create a local recovery copy: ${backupError.message}`;
+                }
+            }
         }
+        if (!D) D = freshPocketData();
         const restoredOnboarding = restoreOnboardingState();
         onboardingState = restoredOnboarding || (hasValidSavedData ? {
             version: 1,
@@ -2674,7 +2743,7 @@ function syncDateInput(input) {
             navigator.storage && navigator.storage.persist && navigator.storage.persist()
         } catch (e) {}
         $('#ov').onclick = e => {
-            if (e.target.id === 'ov') cl()
+            if (e.target.id === 'ov' && !dataRecoveryRequired) cl()
         };
         restoreCurrentView();
         const onboardingHistoryIndex = ONBOARDING_HISTORY_STEPS.indexOf(onboardingState.step);
@@ -2692,6 +2761,7 @@ function syncDateInput(input) {
         } else updateViewHistory(U.v, true);
         window.addEventListener('popstate', restoreViewFromHistory);
         render();
+        if (dataRecoveryRequired) showDataRecoveryPrompt();
         const runDueRecurring = () => {
             if (processRecurring()) {
                 save();

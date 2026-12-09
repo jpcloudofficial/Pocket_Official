@@ -28,7 +28,7 @@
 
     const cloudSyncCard = () =>
         `<div class="card cloud-sync-card" id="cloud-sync-card">
-  <div class="cloud-sync-intro"><h3>Cloud sync</h3><p class="settings-note">Sync your data across devices.</p></div>
+  <div class="cloud-sync-intro"><h3>Cloud sync</h3><p class="settings-note">Optional: when you sign in, Pocket stores a synced copy with your account. A local copy remains on this device.</p></div>
   <div class="cloud-sync-state"><p id="cloud-sync-status" class="cloud-sync-status" role="status">Connecting to Firebase…</p><small id="cloud-sync-mode" class="cloud-sync-mode">Local copy</small></div>
   <p class="cloud-sync-local-note">This device keeps its local copy.</p>
   <p class="cloud-sync-error" id="cloud-sync-error" role="alert" hidden></p>

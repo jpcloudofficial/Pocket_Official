@@ -40,7 +40,7 @@
             if (index === activeIndex) button.setAttribute('aria-current', 'page');
             else button.removeAttribute('aria-current');
         });
-        if (activeIndex >= 0) {
+        if (activeIndex >= 0 && activeIndex < 5) {
             nav.style.setProperty('--active-index', activeIndex);
             nav.dataset.active = 'true';
         } else {

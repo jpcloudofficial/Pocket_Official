@@ -1,6 +1,6 @@
 :root {
   --pocket-fab-height: 52px;
-  --pocket-fab-radius: 14px;
+  --pocket-fab-radius: 999px;
   --pocket-fab-shadow: 0 10px 24px rgba(184, 239, 118, .16), 0 8px 18px rgba(0, 0, 0, .22);
 }
 

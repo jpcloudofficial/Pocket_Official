@@ -29,7 +29,7 @@ ${actionRow('Transactions CSV', "showText('Transactions (CSV)',csv())", 'arrow-d
 ${actionRow('Report CSV', "showText('Monthly report (CSV)',repCsv())", 'arrow-down')}
 ${actionRow('Export all data (JSON)', 'exportAllData()', 'arrow-down')}
 </div></section>
-<section class="card settings-card"><h3>Back up &amp; restore</h3><p class="settings-note">Data is saved in this browser. Download a backup and keep it somewhere safe. Pocket does not upload it to the cloud.</p><div class="settings-cta-list">
+<section class="card settings-card"><h3>Back up &amp; restore</h3><p class="settings-note">Downloaded backup files aren’t uploaded by Pocket. Cloud sync is optional and available in Profile.</p><div class="settings-cta-list">
 <button type="button" class="b2 settings-cta" onclick="showText('Backup',JSON.stringify(D))">View / copy backup</button>
 <button type="button" class="b2 settings-cta" onclick="showText('Restore backup','',1)">Restore backup</button>
 </div></section>

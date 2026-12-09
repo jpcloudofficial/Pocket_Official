@@ -19,6 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run tests
+        run: npm test
+
       - name: Build site and inject Firebase config
         env:
           FIREBASE_CONFIG_JSON: ${{ secrets.FIREBASE_CONFIG_JSON }}
@@ -44,6 +51,7 @@ jobs:
               encoding="utf-8",
           )
           PY
+          node scripts/generate-service-worker.js _site
 
       - uses: actions/upload-pages-artifact@v3
         with:

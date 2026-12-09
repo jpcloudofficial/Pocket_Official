@@ -1,11 +1,16 @@
 import { createRouter, FEATURES } from './router.js';
 import { createComponentLoader } from './component-loader.js';
 import { cashbackDepositAccount } from '../domain/policies/cashback-policy.js';
+import { migratePocketData } from '../domain/entities/pocket-data.js';
+import { LocalStorageDataSource } from '../data/storage/local-storage.js';
+import { PocketDataRepositoryImpl } from '../data/repositories/pocket-data-repository.js';
 
 const componentLoader = createComponentLoader();
 const router = createRouter();
 window.PocketDomain = window.PocketDomain || {};
 window.PocketDomain.cashback = { depositAccount: cashbackDepositAccount };
+window.PocketDomain.migratePocketData = migratePocketData;
+window.PocketDataRepository = new PocketDataRepositoryImpl(new LocalStorageDataSource());
 
 function loadClassicScript(path) {
   return new Promise((resolve, reject) => {
